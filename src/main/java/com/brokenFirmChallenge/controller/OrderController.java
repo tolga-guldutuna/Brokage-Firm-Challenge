@@ -4,6 +4,7 @@ import com.brokenFirmChallenge.model.dto.*;
 import com.brokenFirmChallenge.service.OrderService;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,6 +23,7 @@ public class OrderController {
     }
 
     @Operation(summary = "List orders for a customer by date range")
+    @PreAuthorize("hasRole('ADMIN') or @customerOwnership.owns(#request.customerUid)")
     @PostMapping("/list")
     public BaseResponse<List<OrderDTO>> listOrdersByCustomerUid(@RequestBody ListOrdersRequest request) {
         return orderService.listOrdersByCustomerUid(request.getCustomerUid(), request.getStartDate(), request.getEndDate());
@@ -40,6 +42,7 @@ public class OrderController {
     }
 
     @Operation(summary = "List orders for a customer by status")
+    @PreAuthorize("hasRole('ADMIN') or @customerOwnership.owns(#request.customerUid)")
     @PostMapping("/list-by-status")
     public BaseResponse<List<OrderDTO>> listOrdersByCustomerUidAndStatus(@RequestBody ListOrdersByStatusRequest request) {
         return orderService.listOrdersByCustomerUidAndStatus(request.getCustomerUid(), request.getStatus());

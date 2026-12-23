@@ -1,24 +1,19 @@
 spring:
   application:
-    name: Brokage Firm Challenge
+    name: brokerage-firm-challenge
   datasource:
-    url: @db.url@
-    username: @db.username@
-    password: @db.password@
-    driver-class-name: @db.driver@
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:brokerage;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
   jpa:
     hibernate:
-      ddl-auto: @spring.jpa.hibernate.ddl-auto@
-    properties:
-      hibernate:
-        dialect: @spring.jpa.properties.hibernate.dialect@
-    show-sql: false
+      ddl-auto: none
+    open-in-view: false
+  sql:
+    init:
+      mode: embedded
 
 server:
   port: 8585
   servlet:
     context-path: /Brokage-Firm-Challenge
-
-sql:
-  init:
-    mode: always

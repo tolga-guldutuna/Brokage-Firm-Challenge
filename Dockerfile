@@ -1,17 +1,12 @@
-# Base image olarak resmi Java 17 image'ı kullanıyoruz
-FROM openjdk:17-jdk-alpine
+FROM maven:3.9-eclipse-temurin-25 AS build
+WORKDIR /build
+COPY pom.xml .
+COPY src src
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -DskipTests package
 
-# Proje jar dosyasının adı
-ARG JAR_FILE=target/Brokage-Firm-Challenge-v0.0.1.jar
-
-# Uygulama için çalıştırılacak dizini oluştur
+FROM eclipse-temurin:25-jre-noble
 WORKDIR /app
-
-# Jar dosyasını oluşturulan dizine kopyala
-COPY ${JAR_FILE} app.jar
-
-# Gerekli portları expose ediyoruz
+COPY --from=build /build/target/*.jar app.jar
+USER 10001:10001
 EXPOSE 8585
-
-# Uygulamayı çalıştırmak için entrypoint ayarlıyoruz
-ENTRYPOINT ["java","-jar","/app/app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
